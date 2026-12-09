@@ -70,7 +70,30 @@ export function newRequestId(): string {
  * Write one or more events. Resolves once the HTTP call finishes, but callers
  * are expected to `void logEvents(...)` (or hand the promise to waitUntil).
  */
-export async function logEvents(events: EventInput[]): Promise<void> {
+/**
+ * Keep the function alive until a log write finishes, even when the caller fires
+ * and forgets. Vercel pauses a function once its reply is sent; without this a
+ * pending write sits frozen and its 3 s timeout drops it. This is the same hook
+ * @vercel/functions' waitUntil uses; it is a no-op outside Vercel.
+ */
+function keepAlive(p: Promise<unknown>): void {
+  try {
+    const ctx = (globalThis as unknown as Record<symbol, { get?: () => { waitUntil?: (p: Promise<unknown>) => void } }>)[
+      Symbol.for("@vercel/request-context")
+    ]?.get?.();
+    ctx?.waitUntil?.(p);
+  } catch {
+    /* outside Vercel: nothing to do */
+  }
+}
+
+export function logEvents(events: EventInput[]): Promise<void> {
+  const p = writeEvents(events);
+  keepAlive(p);
+  return p;
+}
+
+async function writeEvents(events: EventInput[]): Promise<void> {
   if (!events.length) return;
   const ep = endpoint();
   if (!ep) {
