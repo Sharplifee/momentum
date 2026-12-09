@@ -6,7 +6,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 30;
 
 /**
  * Daily 9:00 MT: (a) overdue invoice sweep — mark overdue, ≤2 gentle reminders,

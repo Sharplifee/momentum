@@ -5,7 +5,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 /**
  * Drains meta_event_queue to Meta's Conversions API.

@@ -5,7 +5,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 30;
 
 /**
  * Hourly 8a–8p (vercel.json). Finds lead threads where the last message is

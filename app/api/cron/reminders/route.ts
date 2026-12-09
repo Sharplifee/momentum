@@ -5,7 +5,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 30;
 
 /** 18:00 MT: day-before reminders to customers (template reminder_day_before). */
 async function __GET(req: NextRequest) {

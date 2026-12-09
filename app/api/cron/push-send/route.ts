@@ -4,7 +4,7 @@ import { sendApns } from "@/lib/apns";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 type Queued = {
   id: number; profile_id: string | null; customer_id: string | null; title: string; body: string;

@@ -6,7 +6,7 @@ import { suggestCorrections } from "@/lib/addressIntelligence";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 30;
 
 /**
  * Hourly self-resolve: any property still missing a verified interior-pin

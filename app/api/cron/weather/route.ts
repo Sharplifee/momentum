@@ -5,7 +5,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 30;
 
 // approximate zone centroids (northern Utah County / SW Salt Lake County)
 const ZONE_COORDS: Record<number, [number, number]> = {

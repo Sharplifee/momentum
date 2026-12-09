@@ -96,6 +96,9 @@ export async function logEvents(events: EventInput[]): Promise<void> {
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
       const res = await fetch(`${ep.url}/rest/v1/rpc/log_events`, {
+        // Hard 3 s cap: a stuck database must never hold a request open (Dec 2026: a
+        // jammed gateway kept every call waiting 60-120 s and burned the Vercel quota).
+        signal: AbortSignal.timeout(3000),
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -108,8 +111,11 @@ export async function logEvents(events: EventInput[]): Promise<void> {
       });
       if (res.ok) return;
       const text = (await res.text()).slice(0, 300);
-      if (res.status < 500 || attempt === 3) { console.error("[event_log] write failed", res.status, text); return; }
+      // 503/504 = the database is busy or jammed: retrying only piles on, so give up.
+      if (res.status < 500 || res.status === 503 || res.status === 504 || attempt === 3) { console.error("[event_log] write failed", res.status, text); return; }
     } catch (err) {
+      const name = (err as { name?: string })?.name;
+      if (name === "TimeoutError" || name === "AbortError") { console.error("[event_log] write timed out after 3 s; dropped", events.length, "events"); return; }
       if (attempt === 3) { console.error("[event_log] write threw after 3 attempts", err); return; }
     }
     await new Promise((r) => setTimeout(r, 150 * attempt));

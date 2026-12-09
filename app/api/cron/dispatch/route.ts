@@ -5,7 +5,7 @@ import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
 
 export const runtime = "nodejs";
-export const maxDuration = 120;
+export const maxDuration = 30;
 
 /** 6:00 MT: text each crew its ordered stops for today. Sandbox routes these to Connor during build. */
 async function __GET(req: NextRequest) {
