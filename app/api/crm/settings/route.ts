@@ -3,6 +3,8 @@ import { staffFromSession } from "@/lib/apiAuth";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
+import { CONNECTIONS, JOBS, SWITCH_IDS } from "@/lib/signals";
+import { clearSwitchCache } from "@/lib/switches";
 
 export const runtime = "nodejs";
 
@@ -187,6 +189,31 @@ async function __POST(req: NextRequest) {
     const value = configClean(key, p.value); if (typeof value === "string") return bad(value);
     const { error } = await db.from("system_config").upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: "key" });
     if (error) return bad(error.message);
+  }
+
+  /* ---- Developer screen: on/off switches ---- */
+  else if (kind === "signal_switch") {
+    const id = String(p.id ?? "");
+    const on = Boolean(p.on);
+    const job = JOBS.find((j) => `job:${j.id}` === id || j.id === id);
+    const name = CONNECTIONS.find((c) => c.switchId === id)?.name ?? job?.name ?? id.replace(/^db:/, "");
+    if (SWITCH_IDS.has(id)) {
+      const { data: row } = await db.from("system_config").select("value").eq("key", "signal_switches").maybeSingle();
+      const cur = { ...((row?.value as Record<string, boolean>) ?? {}) };
+      if (on) delete cur[id]; else cur[id] = false;
+      const { error } = await db.from("system_config").upsert({ key: "signal_switches", value: cur, updated_at: new Date().toISOString() }, { onConflict: "key" });
+      if (error) return bad(error.message);
+      if (job?.pg) {
+        const { error: e2 } = await db.rpc("dev_set_cron_active", { p_jobname: job.pg, p_active: on });
+        if (e2) return bad(e2.message);
+      }
+    } else if (id.startsWith("db:") && /^db:[a-z0-9_-]+$/.test(id)) {
+      const { error } = await db.rpc("dev_set_cron_active", { p_jobname: id.slice(3), p_active: on });
+      if (error) return bad(error.message);
+    } else return bad("that switch doesn't exist");
+    clearSwitchCache();
+    await logAutomation({ trigger: "dev.switch", detail: { id, name, on, by: staff.full_name } });
+    return NextResponse.json({ ok: true, result: { id, on } });
   }
 
   // NOTE: sms_sandbox has NO write path here on purpose — Connor's explicit word required.

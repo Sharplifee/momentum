@@ -2,6 +2,7 @@ import { requireStaff } from "@/lib/crm";
 import { Shell } from "@/components/crm/Shell";
 import { SettingsPanel, type SettingsRowData, type ChecklistItem } from "@/components/crm/SettingsPanel";
 import { PageHeader } from "@/components/ui";
+import { readSwitches } from "@/lib/switches";
 
 export const dynamic = "force-dynamic";
 
@@ -24,6 +25,7 @@ export default async function Settings() {
     db.from("profiles").select("full_name, phone").in("role", ["owner", "manager", "crew"]),
   ]);
 
+  const switchesOff = Object.values(await readSwitches()).filter((v) => v === false).length;
   const cfg = (k: string) => (config ?? []).find((c) => c.key === k)?.value as any;
   const items = (((cl?.value as any)?.items ?? []) as { id?: string; label: string; done: boolean }[]);
   const checklist: ChecklistItem[] = items.map((i) => ({ id: i.id ?? i.label, label: i.label, done: Boolean(i.done) }));
@@ -81,6 +83,11 @@ export default async function Settings() {
       href: "/crm/settings/sms-templates", label: "SMS templates",
       tone: activeTemplates.length ? "sage" : "gold",
       sub: activeTemplates.length ? listOf(activeTemplates.map((t) => t.name.replace(/[-_]+/g, " ")), 4) : "No templates on",
+    },
+    {
+      href: "/crm/settings/developer", label: "Developer",
+      tone: switchesOff ? "gold" : "sage",
+      sub: `Live feed of everything coming in and going out · on/off switches${switchesOff ? ` · ${switchesOff} switched off` : ""}`,
     },
   ];
 

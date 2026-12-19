@@ -3,6 +3,7 @@ import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { withEventLog } from "@/lib/eventLog";
+import { isOn } from "@/lib/switches";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -23,6 +24,8 @@ async function __POST(req: NextRequest) {
   if (typeof lat !== "number" || typeof lng !== "number" || !device_key) {
     return NextResponse.json({ error: "lat, lng, device_key required" }, { status: 400 });
   }
+  // Owner's switch (Settings → Developer → Crew phone locations): nothing is stored while off.
+  if (!(await isOn("crew_gps"))) return NextResponse.json({ ok: true, ignored: "switched_off" });
 
   // Desktop browsers are not crew. A laptop parked at a desk sits inside a
   // client geofence all day and manufactures fake visits. Enforced here rather

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { isOn } from "@/lib/switches";
 import { runNora } from "@/lib/nora";
 import { withEventLog } from "@/lib/eventLog";
 
@@ -16,6 +17,7 @@ async function __POST(req: NextRequest) {
   if (!body?.thread_id || !body?.phone || !body?.message) {
     return NextResponse.json({ error: "thread_id, phone, message required" }, { status: 400 });
   }
+  if (!(await isOn("norma_auto"))) return NextResponse.json({ reply: null, norma: "switched_off" });
   const reply = await runNora(
     {
       thread_id: body.thread_id,

@@ -1,6 +1,7 @@
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { logAutomation } from "@/lib/automation";
 import { isRealPhone } from "@/lib/phone";
+import { isOn } from "@/lib/switches";
 
 type SendSmsInput = {
   to: string; // E.164
@@ -56,6 +57,12 @@ export async function sendSms(input: SendSmsInput) {
   if (!isRealPhone(input.to)) {
     await logAutomation({ trigger: "sms.send.no_phone", status: "skipped", detail: { to: input.to ?? null, template: input.template ?? null } });
     return { ok: false, reason: "no_phone" as const };
+  }
+  // 0b. Owner's switch (Settings → Developer → Texts going out). Off = nothing
+  //     leaves, nothing is queued; the attempt is still logged.
+  if (!(await isOn("texts_out"))) {
+    await logAutomation({ trigger: "sms.send.switched_off", status: "skipped", detail: { to: input.to, template: input.template ?? null, sender: input.sender ?? null } });
+    return { ok: false, reason: "switched_off" as const };
   }
   const db = supabaseAdmin();
   let to = input.to;

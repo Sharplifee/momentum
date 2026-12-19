@@ -3,6 +3,7 @@ import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 import { sendSms } from "@/lib/sms";
 import { runNora } from "@/lib/nora";
+import { isOn } from "@/lib/switches";
 import { toE164 } from "@/lib/phone";
 import { logAutomation } from "@/lib/automation";
 import { withEventLog } from "@/lib/eventLog";
@@ -281,6 +282,13 @@ async function __POST(req: NextRequest) {
       customerId = cust.id;
       await db.from("threads").update({ customer_id: cust.id }).eq("id", thread.id);
     }
+  }
+
+  // Owner's switch (Settings → Developer → Norma's automatic replies). The text
+  // is already saved above; with Norma off it waits for a person.
+  if (!(await isOn("norma_auto"))) {
+    await logAutomation({ trigger: "nora.switched_off", status: "skipped", ref_id: thread.id });
+    return NextResponse.json({ ok: true, replied: false, norma: "switched_off" });
   }
 
   // invoke Norma and reply

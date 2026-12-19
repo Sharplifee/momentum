@@ -1,6 +1,7 @@
 import { NextResponse, type NextFetchEvent, type NextRequest } from "next/server";
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { logEvent, newRequestId } from "@/lib/eventLog";
+import { isOn } from "@/lib/switches";
 
 /**
  * Two jobs:
@@ -85,6 +86,17 @@ export async function middleware(req: NextRequest, event: NextFetchEvent) {
         payload: { query: Object.fromEntries(req.nextUrl.searchParams), referer: req.headers.get("referer"), ...extra },
       })
     );
+
+  // Owner's switches (Settings → Developer → Scheduled jobs). A job switched off
+  // is answered "skipped" before its code runs, whoever fired it (database
+  // schedule, Vercel schedule or a manual call), and the skip is logged.
+  if (path.startsWith("/api/cron/")) {
+    const slug = path.split("/")[3] ?? "";
+    if (slug && !(await isOn(`job:${slug}`))) {
+      log("skipped", { switched_off: true });
+      return NextResponse.json({ ok: true, skipped: "switched_off" }, { headers: { "x-request-id": requestId } });
+    }
+  }
 
   if (!guarded) {
     log("ok");

@@ -1,5 +1,7 @@
 import crypto from "crypto";
 import { supabaseAdmin } from "@/lib/supabase/admin";
+import { logAutomation } from "@/lib/automation";
+import { isOn } from "@/lib/switches";
 
 function sha256(value: string): string {
   return crypto.createHash("sha256").update(value.trim().toLowerCase()).digest("hex");
@@ -45,6 +47,11 @@ export function deriveFbc(fbc?: string | null, fbclid?: string | null): string |
  * constraint so this call is naturally idempotent — a retry just no-ops).
  */
 export async function sendMetaCapiEvent(input: CapiEventInput) {
+  // Owner's switch (Settings → Developer → Results reported to Facebook).
+  if (!(await isOn("fb_reporting"))) {
+    await logAutomation({ trigger: "meta.capi.switched_off", status: "skipped", ref_id: input.lead_id ?? null, detail: { event: input.event_name } });
+    return { ok: false, response: { switched_off: true } as unknown };
+  }
   const db = supabaseAdmin();
   const pixelId = process.env.META_PIXEL_ID;
   const token = process.env.META_CAPI_TOKEN;
