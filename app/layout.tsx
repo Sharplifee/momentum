@@ -3,6 +3,7 @@ import { Inter, Inter_Tight, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { getServiceArea, citiesSentence } from "@/lib/serviceArea";
 import EventLogClient from "@/components/EventLogClient";
+import Script from "next/script";
 
 // Tight grotesk for display, neutral grotesk for body, mono for micro-labels and IDs.
 const display = Inter_Tight({ subsets: ["latin"], weight: ["500", "600", "700"], variable: "--font-display", display: "swap" });
@@ -46,6 +47,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-screen font-sans antialiased" style={{ background: "#0a0a0a" }}>
         <EventLogClient />
         {children}
+        {/* Marauder's Map: usage, replay and heat map. Typed text never leaves the device; the CRM's
+            work area is starred out in replays (mm-mask) so customer details are never recorded. */}
+        <Script src="https://cdn.jsdelivr.net/gh/Sharplifee/garage@main/marauders-map/web/marauders-map.js" data-app="momentum" strategy="afterInteractive" />
       </body>
     </html>
   );

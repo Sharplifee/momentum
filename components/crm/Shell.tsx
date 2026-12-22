@@ -166,7 +166,7 @@ export function Shell({ role, name, email, realRole, previewing, children }: {
           <button onClick={() => setDrawer(!drawer)} className="rounded-full p-1.5 text-[color:var(--body)] hover:text-[color:var(--ink)] md:hidden" aria-label="Menu">
             <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
           </button>
-          <Link href={role === "crew" ? "/crm/today" : "/crm"} className="flex items-center gap-2.5 md:w-[208px]">
+          <Link href={role === "crew" ? "/crm/today" : "/crm"} data-track="nav-home-logo" className="flex items-center gap-2.5 md:w-[208px]">
             <img src="/logo-mark.png" alt="Momentum" className="h-7 w-7 shrink-0 object-contain" />
             <span className="hidden font-display text-[19px] font-semibold tracking-[-0.04em] text-[color:var(--ink)] sm:block">Momentum<span className="ml-0.5 align-super text-[8px] font-medium tracking-normal text-[color:var(--body)]">©</span></span>
           </Link>
@@ -191,7 +191,7 @@ export function Shell({ role, name, email, realRole, previewing, children }: {
                     {items.map((n) => {
                       const active = isActive(n.href);
                       return (
-                        <Link key={n.href} href={n.href} prefetch
+                        <Link key={n.href} href={n.href} prefetch data-track={`nav-${n.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
                           className={`group relative flex items-center gap-2.5 rounded-lg px-3 py-[7px] text-[13.5px] font-medium transition ${active ? "text-[color:var(--ink)]" : "text-[color:var(--body)] hover:text-[color:var(--ink)]"}`}>
                           <span aria-hidden className={`absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 rounded-full transition ${active ? "bg-ribbon opacity-100" : "opacity-0"}`} />
                           <span className={`transition ${active ? "text-[color:var(--ink)]" : "text-[color:var(--faint)] group-hover:text-[color:var(--body)]"}`}><NavIcon name={n.icon} /></span>
@@ -247,7 +247,7 @@ export function Shell({ role, name, email, realRole, previewing, children }: {
                   <div key={g.group} className="mb-5">
                     <div className="mo-eyebrow px-3 pb-2 text-[color:var(--faint)]">{g.group || "Workspace"}</div>
                     {items.map((n) => (
-                      <Link key={n.href} href={n.href} prefetch onClick={() => setDrawer(false)}
+                      <Link key={n.href} href={n.href} prefetch data-track={`menu-${n.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`} onClick={() => setDrawer(false)}
                         className={`relative flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${isActive(n.href) ? "bg-white/[0.06] text-[color:var(--ink)]" : "text-[color:var(--body)]"}`}>
                         <NavIcon name={n.icon} />{n.label}
                       </Link>
@@ -264,7 +264,7 @@ export function Shell({ role, name, email, realRole, previewing, children }: {
         )}
 
         {/* content */}
-        <main className="min-w-0 flex-1 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10 lg:px-10">{children}</main>
+        <main data-sec={`crm-${(pathname ?? "").split("/")[2] || "dashboard"}`} className="mm-mask min-w-0 flex-1 px-4 py-6 pb-24 md:px-8 md:py-8 md:pb-10 lg:px-10">{children}</main>
       </div>
 
       {/* mobile bottom tabs */}
@@ -275,14 +275,14 @@ export function Shell({ role, name, email, realRole, previewing, children }: {
           paddingBottom: "env(safe-area-inset-bottom)",
         }}>
         {mobileTabs.map((n) => (
-          <Link key={n.href} href={n.href} prefetch
+          <Link key={n.href} href={n.href} prefetch data-track={`tab-${n.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`}
             className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium leading-none transition ${isActive(n.href) ? "text-[color:var(--ink)]" : "text-[color:var(--body)]"}`}>
             {isActive(n.href) && <span className="absolute -top-px h-[2px] w-8 rounded-full bg-ribbon" />}
             <span className="grid h-8 w-full max-w-[46px] place-items-center"><NavIcon name={n.icon} /></span>
             <span className="w-full truncate px-0.5 text-center">{n.label}</span>
           </Link>
         ))}
-        <Link href="/crm/more" prefetch className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium leading-none transition ${moreActive ? "text-[color:var(--ink)]" : "text-[color:var(--body)]"}`}>
+        <Link href="/crm/more" prefetch data-track="tab-more" className={`relative flex min-w-0 flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] font-medium leading-none transition ${moreActive ? "text-[color:var(--ink)]" : "text-[color:var(--body)]"}`}>
           {moreActive && <span className="absolute -top-px h-[2px] w-8 rounded-full bg-ribbon" />}
           <span className="grid h-8 w-full max-w-[46px] place-items-center"><svg viewBox="0 0 24 24" className="h-[18px] w-[18px]" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="5" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.4" fill="currentColor" stroke="none"/></svg></span>
           <span className="w-full truncate px-0.5 text-center">More</span>

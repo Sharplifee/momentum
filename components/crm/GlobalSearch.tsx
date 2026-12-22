@@ -101,7 +101,7 @@ export function GlobalSearch() {
       </div>
 
       {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[calc(56px+env(safe-area-inset-top))] z-40 flex flex-col gap-3.5 overflow-y-auto bg-[color:var(--bg)] p-4 md:absolute md:inset-x-0 md:bottom-auto md:top-full md:mt-2 md:max-h-[72vh] md:rounded-xl md:border md:border-[color:var(--border)] md:bg-[#121212] md:p-3 md:shadow-pop">
+        <div data-sec="crm-search" className="mm-mask fixed inset-x-0 bottom-0 top-[calc(56px+env(safe-area-inset-top))] z-40 flex flex-col gap-3.5 overflow-y-auto bg-[color:var(--bg)] p-4 md:absolute md:inset-x-0 md:bottom-auto md:top-full md:mt-2 md:max-h-[72vh] md:rounded-xl md:border md:border-[color:var(--border)] md:bg-[#121212] md:p-3 md:shadow-pop">
           <button type="button" onClick={close} className="self-end text-[15px] font-medium text-[color:var(--ink)] md:hidden">Cancel</button>
 
           {(q.trim().length >= 2) && (

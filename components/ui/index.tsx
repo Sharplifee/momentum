@@ -18,12 +18,20 @@ const BTN_VARIANTS = {
 export function Button({
   variant = "primary", className = "", children, ...props
 }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BTN_VARIANTS }) {
-  return <button className={`${BTN_BASE} ${BTN_VARIANTS[variant]} ${className}`} {...props}>{children}</button>;
+  return <button data-track={trackName(children)} className={`${BTN_BASE} ${BTN_VARIANTS[variant]} ${className}`} {...props}>{children}</button>;
 }
 
 /** Link styled as a button. */
 export function LinkButton({ href, variant = "primary", className = "", children }: { href: string; variant?: "primary" | "secondary" | "ghost"; className?: string; children: React.ReactNode }) {
-  return <Link href={href} className={`${BTN_BASE} ${BTN_VARIANTS[variant]} ${className}`}>{children}</Link>;
+  return <Link href={href} data-track={trackName(children)} className={`${BTN_BASE} ${BTN_VARIANTS[variant]} ${className}`}>{children}</Link>;
+}
+
+/** A button's own words as its tap name for Marauder's Map ("Save changes" → "save-changes"). Only plain text labels, never data. */
+function trackName(children: React.ReactNode): string | undefined {
+  // Only a label written as one plain string: anything built from data (a name, an amount) is left unnamed.
+  const t = typeof children === "string" ? children : "";
+  const s = t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40);
+  return s || undefined;
 }
 
 /** Status/label chip — hairline pill. Pass color classes from the theme maps. */
